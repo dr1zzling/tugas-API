@@ -1,8 +1,18 @@
 <?php 
 
 header("content-type: application/json; charset=utf-8");
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: *");
+header("Access-Control-Allow-Header: *");
+
 
 include("helper.php");
+
+if ($_SERVER['REQUEST_METHOD'] == "OPTIONS"){
+    http_response_code(200);
+    exit();
+
+}
 
 if ($_SERVER['REQUEST_METHOD'] == "DELETE") {
 
@@ -40,7 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] == "DELETE") {
         $array_api = json_response(400, "ID tidak ditemukan");
     }
 
-} else {
+} 
+else {
 
     $array_api = json_response(405, "Method Not Allowed");
 

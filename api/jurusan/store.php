@@ -1,8 +1,17 @@
 <?php 
 
 header("Content-Type: application/json");
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: *");
+header("Access-Control-Allow-Headers: *");
 
 include('helper.php');
+
+if ($_SERVER['REQUEST_METHOD'] == "OPTIONS"){
+    http_response_code(200);
+    exit();
+
+}
 
 if($_SERVER["REQUEST_METHOD"] == 'POST'){
     include("../../connect.php");
@@ -18,7 +27,7 @@ if($_SERVER["REQUEST_METHOD"] == 'POST'){
 
     }else {
         $store = $connect->query("INSERT INTO users(namaJurusan, guruJurusan) VALUES ('$namaJurusan', '$guruJurusan')");
-        $array_api = json_response(200, "Data berhasil diubah");
+        $array_api = json_response(200, "Data berhasil ditambah");
 
     }
 }   else{
