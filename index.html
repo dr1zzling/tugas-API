@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bootstrap demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+  </head>
+  <body>
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <h1>Table Jurusan</h1>
+                <div class="col d-flex justify-content-end align-items-center">
+                     <div class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">add</div>
+                </div>
+            </div>
+        </div>  
+            
+
+        <table class ="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Jurusan</th>
+                    <th>Guru</th>
+                    <th>actions</th>
+
+                </tr>            
+            </thead>
+            <tbody id ="userTable"></tbody>
+        </table> 
+
+        <!-- Modal Tambah -->
+    <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <form id="addForm">
+            <div class="modal-header">
+              <h5 class="modal-title" id="addLabel">Tambah Jurusan</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <label class="form-label">Nama Jurusan</label>
+                <input type="text" class="form-control" name="namaJurusan" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Nama Guru</label>
+                <input type="text" class="form-control" name="guruJurusan" required>
+              </div>
+              
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-success">Simpan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+        <script>
+        
+    function renderTable(){
+        // setTimeout(() => {
+
+            fetch('http://localhost:8000/api/jurusan/index.php')
+            .then(response => response.json())
+            .then(result => { 
+                if (result.status == 200){
+
+                    let dataTable = document.getElementById("userTable");
+                    let element = '';
+
+                    if (result.data.length == 0){
+                        element = `
+                            <tr>
+                                <td colspan="4" class="text-center">No users found</td>
+                            </tr>
+                        `
+                    }
+
+                    result.data.map((item, key) =>{
+
+
+                        element += `
+                            <tr key="${key}">
+                                <td>${key + 1}</td>
+                                <td>${item.namaJurusan}</td>
+                                <td>${item.guruJurusan}</td>
+                                <td>
+                                    <!-- Button trigger modal -->
+                                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteJurusan-${item.id}">
+                                    Delete
+                                    </button>
+
+                                    <!-- Modal -->
+                                    <div class="modal fade" id="deleteJurusan-${item.id}" tabindex="-1" aria-labelledby="deleteJurusan-${item.id}" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="deleteJurusan-${item.id}">Delete Jurusan</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Are you sure to delete this?
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                                            <button onclick="deleteUser(${item.id})" type="button" class="btn btn-primary">Yes</button>
+                                        </div>
+                                        </div>
+                                    </div>
+                                    </div>
+                                </td>
+                            </tr>                
+                        `;
+                    });
+
+                    dataTable.innerHTML = element;
+                }
+                else {
+                    console.error(result.message);
+                }
+            })
+            .catch(error => {
+                console.log(error); 
+            });
+
+        // },);
+    }
+
+    renderTable();
+
+    function deleteUser(id){
+        console.log(id);
+
+        fetch(`http://localhost:8000/api/jurusan/destroy.php?id=${id}`, {
+            method: 'DELETE'
+        }).then(response => response.json())
+        .then(result => {
+            console.log(result);
+            renderTable();
+            document.getElementsByClassName('modal-backdrop')[0].remove();
+        });
+
+       
+        
+    }
+
+     // Tambah Data
+        document.getElementById('addForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+            let data = Object.fromEntries(formData.entries());
+
+            fetch('http://localhost:8000/api/jurusan/store.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+            console.log('User added:', result);
+            renderTable();
+            this.reset();
+            bootstrap.Modal.getInstance(document.getElementById('addModal')).hide();
+            })
+            .catch(error => console.error('Error adding user:', error));
+        });
+        </script>
+    
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+  </body>
+</html>
