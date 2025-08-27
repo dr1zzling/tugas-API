@@ -1,9 +1,9 @@
 <?php 
 
 $hostname = "localhost";
-$username = "root";
-$password = "";
-$database = "jurusan_api";
+$username = "erzy";
+$password = "erzy123";
+$database = "apinative";
 
 $connect = mysqli_connect($hostname, $username, $password, $database);
 
